@@ -57,7 +57,7 @@ void intentir_reduce_sum_2d_axis1_f32(const float* a, float* out, int64_t M, int
     for (int64_t k = 0; k < K;) {
       size_t vl = intentir_vsetvl_e32m1((size_t)(K - k));
       vfloat32m1_t vx = __riscv_vle32_v_f32m1(&a[idx2((int)m, (int)k, (int)K)], vl);
-      vsum = __riscv_vfadd_vv_f32m1(vsum, vx, vl);
+      vsum = __riscv_vfadd_vv_f32m1_tu(vsum, vsum, vx, vl);
       k += (int64_t)vl;
     }
     vfloat32m1_t v0 = __riscv_vfmv_v_f_f32m1(0.0f, vlmax);
@@ -95,7 +95,7 @@ void intentir_reduce_sum_4d_axis23_f32(
       for (size_t i = 0; i < (size_t)len;) {
         size_t vl = intentir_vsetvl_e32m1((size_t)len - i);
         vfloat32m1_t vx = __riscv_vle32_v_f32m1(&a[base + i], vl);
-        vsum = __riscv_vfadd_vv_f32m1(vsum, vx, vl);
+        vsum = __riscv_vfadd_vv_f32m1_tu(vsum, vsum, vx, vl);
         i += vl;
       }
       vfloat32m1_t v0 = __riscv_vfmv_v_f_f32m1(0.0f, vlmax);
@@ -136,7 +136,7 @@ void intentir_reduce_max_2d_axis1_f32(const float* a, float* out, int64_t M, int
     for (int64_t k = 0; k < K;) {
       size_t vl = intentir_vsetvl_e32m1((size_t)(K - k));
       vfloat32m1_t vx = __riscv_vle32_v_f32m1(&a[idx2((int)m, (int)k, (int)K)], vl);
-      vmax = __riscv_vfmax_vv_f32m1(vmax, vx, vl);
+      vmax = __riscv_vfmax_vv_f32m1_tu(vmax, vmax, vx, vl);
       k += (int64_t)vl;
     }
     vfloat32m1_t v0 = __riscv_vfmv_v_f_f32m1(-INFINITY, vlmax);
@@ -173,7 +173,7 @@ void intentir_layernorm_2d_f32(
     for (int64_t n = 0; n < N;) {
       size_t vl = intentir_vsetvl_e32m1((size_t)(N - n));
       vfloat32m1_t vx = __riscv_vle32_v_f32m1(&xrow[(size_t)n], vl);
-      vsum = __riscv_vfadd_vv_f32m1(vsum, vx, vl);
+      vsum = __riscv_vfadd_vv_f32m1_tu(vsum, vsum, vx, vl);
       n += (int64_t)vl;
     }
     vfloat32m1_t v0s = __riscv_vfmv_v_f_f32m1(0.0f, vlmax);
@@ -188,7 +188,7 @@ void intentir_layernorm_2d_f32(
       vfloat32m1_t vx = __riscv_vle32_v_f32m1(&xrow[(size_t)n], vl);
       vfloat32m1_t vc = __riscv_vfsub_vf_f32m1(vx, mean, vl);
       vfloat32m1_t vq = __riscv_vfmul_vv_f32m1(vc, vc, vl);
-      vsumsq = __riscv_vfadd_vv_f32m1(vsumsq, vq, vl);
+      vsumsq = __riscv_vfadd_vv_f32m1_tu(vsumsq, vsumsq, vq, vl);
       n += (int64_t)vl;
     }
     vfloat32m1_t v0q = __riscv_vfmv_v_f_f32m1(0.0f, vlmax);
@@ -571,7 +571,7 @@ void intentir_softmax_1d_last_f32(const float* a, float* out, int64_t K) {
   for (int64_t k = 0; k < K;) {
     size_t vl = intentir_vsetvl_e32m1((size_t)(K - k));
     vfloat32m1_t vx = __riscv_vle32_v_f32m1(&a[(size_t)k], vl);
-    vmax = __riscv_vfmax_vv_f32m1(vmax, vx, vl);
+    vmax = __riscv_vfmax_vv_f32m1_tu(vmax, vmax, vx, vl);
     k += (int64_t)vl;
   }
   vfloat32m1_t v0m = __riscv_vfmv_v_f_f32m1(-INFINITY, vlmax);
@@ -585,7 +585,7 @@ void intentir_softmax_1d_last_f32(const float* a, float* out, int64_t K) {
     vx = __riscv_vfsub_vf_f32m1(vx, mx, vl);
     vfloat32m1_t ve = intentir_vexp_approx_f32m1(vx, vl);
     __riscv_vse32_v_f32m1(&out[(size_t)k], ve, vl);
-    vsum = __riscv_vfadd_vv_f32m1(vsum, ve, vl);
+    vsum = __riscv_vfadd_vv_f32m1_tu(vsum, vsum, ve, vl);
     k += (int64_t)vl;
   }
 
@@ -633,7 +633,7 @@ void intentir_softmax_2d_last_f32(const float* a, float* out, int64_t M, int64_t
     for (int64_t k = 0; k < K;) {
       size_t vl = intentir_vsetvl_e32m1((size_t)(K - k));
       vfloat32m1_t vx = __riscv_vle32_v_f32m1(&a[base + (size_t)k], vl);
-      vmax = __riscv_vfmax_vv_f32m1(vmax, vx, vl);
+      vmax = __riscv_vfmax_vv_f32m1_tu(vmax, vmax, vx, vl);
       k += (int64_t)vl;
     }
     vfloat32m1_t v0m = __riscv_vfmv_v_f_f32m1(-INFINITY, vlmax);
@@ -647,7 +647,7 @@ void intentir_softmax_2d_last_f32(const float* a, float* out, int64_t M, int64_t
       vx = __riscv_vfsub_vf_f32m1(vx, mx, vl);
       vfloat32m1_t ve = intentir_vexp_approx_f32m1(vx, vl);
       __riscv_vse32_v_f32m1(&out[base + (size_t)k], ve, vl);
-      vsum = __riscv_vfadd_vv_f32m1(vsum, ve, vl);
+      vsum = __riscv_vfadd_vv_f32m1_tu(vsum, vsum, ve, vl);
       k += (int64_t)vl;
     }
 
@@ -705,7 +705,7 @@ void intentir_softmax_3d_last_f32(const float* a, float* out, int64_t A0, int64_
       for (int64_t k = 0; k < K;) {
         size_t vl = intentir_vsetvl_e32m1((size_t)(K - k));
         vfloat32m1_t vx = __riscv_vle32_v_f32m1(&a[base + (size_t)k], vl);
-        vmax = __riscv_vfmax_vv_f32m1(vmax, vx, vl);
+        vmax = __riscv_vfmax_vv_f32m1_tu(vmax, vmax, vx, vl);
         k += (int64_t)vl;
       }
       vfloat32m1_t v0m = __riscv_vfmv_v_f_f32m1(-INFINITY, vlmax);
@@ -719,7 +719,7 @@ void intentir_softmax_3d_last_f32(const float* a, float* out, int64_t A0, int64_
         vx = __riscv_vfsub_vf_f32m1(vx, mx, vl);
         vfloat32m1_t ve = intentir_vexp_approx_f32m1(vx, vl);
         __riscv_vse32_v_f32m1(&out[base + (size_t)k], ve, vl);
-        vsum = __riscv_vfadd_vv_f32m1(vsum, ve, vl);
+        vsum = __riscv_vfadd_vv_f32m1_tu(vsum, vsum, ve, vl);
         k += (int64_t)vl;
       }
 
@@ -782,7 +782,7 @@ void intentir_softmax_4d_last_f32(const float* a, float* out, int64_t B, int64_t
         for (int64_t k = 0; k < K;) {
           size_t vl = intentir_vsetvl_e32m1((size_t)(K - k));
           vfloat32m1_t vx = __riscv_vle32_v_f32m1(&a[base + (size_t)k], vl);
-          vmax = __riscv_vfmax_vv_f32m1(vmax, vx, vl);
+          vmax = __riscv_vfmax_vv_f32m1_tu(vmax, vmax, vx, vl);
           k += (int64_t)vl;
         }
         vfloat32m1_t v0m = __riscv_vfmv_v_f_f32m1(-INFINITY, vlmax);
@@ -796,7 +796,7 @@ void intentir_softmax_4d_last_f32(const float* a, float* out, int64_t B, int64_t
           vx = __riscv_vfsub_vf_f32m1(vx, mx, vl);
           vfloat32m1_t ve = intentir_vexp_approx_f32m1(vx, vl);
           __riscv_vse32_v_f32m1(&out[base + (size_t)k], ve, vl);
-          vsum = __riscv_vfadd_vv_f32m1(vsum, ve, vl);
+          vsum = __riscv_vfadd_vv_f32m1_tu(vsum, vsum, ve, vl);
           k += (int64_t)vl;
         }
 
